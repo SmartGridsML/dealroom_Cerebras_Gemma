@@ -1,0 +1,9 @@
+services:
+  dealroom:
+    build:
+      context: .
+    container_name: dealroom-app
+    env_file:
+      - .env
+    ports:
+      - "8001:8000"

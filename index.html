@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealRoom — AI Due Diligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #09090b;
+    --surface: #111113;
+    --card: #16161a;
+    --border: #232328;
+    --border-bright: #333340;
+    --text: #ececef;
+    --muted: #71717a;
+    --accent: #7c6ff7;
+    --accent-dim: rgba(124, 111, 247, 0.15);
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.12);
+    --teal: #14b8a6;
+    --teal-dim: rgba(20, 184, 166, 0.12);
+    --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', 'SF Mono', 'Fira Code', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    background: var(--teal-dim);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+  .header-framework {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(124, 111, 247, 0.3);
+    background: var(--accent-dim);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 164px;
+  }
+
+  /* ── SOURCE MODES ── */
+  #source-options {
+    margin-bottom: 18px;
+  }
+  .section-intro {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .section-intro h1 {
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .section-intro p {
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 460px;
+    text-align: right;
+  }
+  .source-stack {
+    display: grid;
+    gap: 14px;
+  }
+  .source-card.compact {
+    padding-bottom: 18px;
+  }
+  .source-card {
+    background: linear-gradient(180deg, rgba(17,17,19,0.96), rgba(12,12,15,0.98));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .source-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at top right, rgba(20,184,166,0.08), transparent 30%),
+      radial-gradient(circle at bottom left, rgba(124,111,247,0.08), transparent 32%);
+    pointer-events: none;
+  }
+  .source-card > * { position: relative; z-index: 1; }
+  .source-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .source-headline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .source-headline h2 {
+    font-size: 18px;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .source-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    background: rgba(20, 184, 166, 0.1);
+    color: var(--teal);
+    white-space: nowrap;
+  }
+  .source-copy {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    max-width: 680px;
+  }
+  .source-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(124, 111, 247, 0.22);
+    background: rgba(124, 111, 247, 0.08);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.12s, background 0.2s;
+  }
+  .source-shortcut:hover {
+    border-color: var(--accent);
+    background: rgba(124, 111, 247, 0.14);
+    transform: translateY(-1px);
+  }
+  .source-shortcut strong {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  .company-form-row {
+    display: grid;
+    grid-template-columns: 1.1fr 0.8fr auto;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .source-input, .source-select {
+    width: 100%;
+    background: rgba(9,9,11,0.8);
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .source-input:focus, .source-select:focus {
+    border-color: var(--teal);
+    transform: translateY(-1px);
+  }
+  .source-action {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.12s;
+  }
+  .source-action:hover { opacity: 0.92; transform: translateY(-1px); }
+  .source-action:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .source-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .source-checkbox input {
+    accent-color: var(--teal);
+  }
+  .source-divider {
+    margin: 16px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  .source-divider::before,
+  .source-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+  }
+
+  /* ── UPLOAD ZONE ── */
+  #upload-zone,
+  #image-upload-zone {
+    border: 2px dashed var(--border-bright);
+    border-radius: 16px;
+    padding: 42px 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 24px;
+    background: var(--surface);
+  }
+  #image-upload-zone {
+    padding: 24px 20px;
+    margin-bottom: 14px;
+    background:
+      radial-gradient(circle at top center, rgba(20, 184, 166, 0.08), transparent 38%),
+      rgba(9, 9, 11, 0.85);
+  }
+  #upload-zone:hover, #upload-zone.drag-over,
+  #image-upload-zone:hover, #image-upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(124, 111, 247, 0.03);
+  }
+  #upload-zone h2, #image-upload-zone h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  #upload-zone p, #image-upload-zone p { color: var(--muted); font-size: 13px; }
+  #file-input, #image-input { display: none; }
+  .upload-icon { font-size: 34px; margin-bottom: 12px; opacity: 0.9; }
+  .image-mode-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .image-mode-copy {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 760px;
+  }
+  .image-vision-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--teal);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    background: rgba(20, 184, 166, 0.1);
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+  .image-preview-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .image-preview-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text);
+    border: 1px solid rgba(124, 111, 247, 0.24);
+    background: rgba(124, 111, 247, 0.08);
+    border-radius: 999px;
+    padding: 5px 10px;
+    letter-spacing: 0.25px;
+  }
+  .image-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  #analyse-images-btn {
+    display: inline-flex;
+  }
+
+  /* ── ANALYSE BUTTON ── */
+  #analyse-btn {
+    display: inline-flex;
+  }
+
+  /* ── STATUS BAR ── */
+  #status-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  #status-bar.pinned {
+    position: sticky;
+    top: 14px;
+    z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(17, 17, 19, 0.94);
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border-bright);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── PIPELINE VISUALIZATION ── */
+  #pipeline-viz {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .pipeline-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .pipeline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pipeline-row:last-child { margin-bottom: 0; }
+  .pipe-agent {
+    flex: 1;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .pipe-agent .pipe-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: var(--accent-dim);
+    border-radius: 6px;
+    transition: width 0.6s ease;
+  }
+  .pipe-agent.running {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pipe-agent.running .pipe-fill {
+    width: 100%;
+    animation: pipeGlow 1.2s ease-in-out infinite;
+  }
+  @keyframes pipeGlow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .pipe-agent.done {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .pipe-agent.done .pipe-fill {
+    width: 100%;
+    background: var(--green-dim);
+    animation: none;
+  }
+  .pipe-agent-label { position: relative; z-index: 1; flex: 1; }
+  .pipe-agent-time {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pipe-agent.done .pipe-agent-time { opacity: 1; }
+  .pipe-connector {
+    width: 20px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .parallel-brace {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex: 1;
+  }
+  .brace-left, .brace-right {
+    width: 8px;
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .brace-left { border-right: none; border-radius: 4px 0 0 4px; }
+  .brace-right { border-left: none; border-radius: 0 4px 4px 0; }
+  .parallel-agents {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  /* ── SPEED PANEL ── */
+  #speed-panel {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .speed-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .speed-card .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .speed-card .value {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .speed-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── SOURCE SUMMARY ── */
+  #source-summary,
+  #market-panel,
+  #evidence-panel {
+    display: none;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.4s ease;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .results-anchor {
+    scroll-margin-top: 88px;
+  }
+  .empty-state {
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 24px;
+    background:
+      radial-gradient(circle at top right, rgba(20, 184, 166, 0.08), transparent 28%),
+      radial-gradient(circle at bottom left, rgba(124, 111, 247, 0.09), transparent 30%),
+      linear-gradient(180deg, rgba(17,17,19,0.98), rgba(10,10,12,0.98));
+  }
+  .empty-state[hidden] { display: none; }
+  .empty-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+  .empty-title {
+    font-size: 28px;
+    line-height: 1.05;
+    letter-spacing: -0.9px;
+    margin-bottom: 10px;
+    max-width: 720px;
+  }
+  .empty-copy {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 700px;
+    margin-bottom: 18px;
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .empty-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    background: rgba(9,9,11,0.7);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.12s, background 0.2s;
+  }
+  .empty-action:hover {
+    border-color: var(--teal);
+    background: rgba(20, 184, 166, 0.08);
+    transform: translateY(-1px);
+  }
+  .empty-action strong {
+    font-family: var(--mono);
+    color: var(--teal);
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  .summary-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .summary-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 6px;
+  }
+  .summary-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .summary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--teal);
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .summary-link:hover { text-decoration: underline; }
+  .summary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .summary-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    border: 1px solid rgba(124, 111, 247, 0.25);
+    background: rgba(124, 111, 247, 0.08);
+    border-radius: 999px;
+    padding: 5px 10px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── EVIDENCE TRACE ── */
+  .evidence-card {
+    background:
+      radial-gradient(circle at top right, rgba(20, 184, 166, 0.07), transparent 28%),
+      linear-gradient(180deg, rgba(17, 17, 19, 0.98), rgba(12, 12, 15, 0.98));
+  }
+  .evidence-intro {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    max-width: 860px;
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .evidence-agent {
+    background: rgba(9, 9, 11, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .evidence-agent-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .evidence-agent-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .evidence-agent-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  .evidence-agent-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--teal);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    background: rgba(20, 184, 166, 0.08);
+    border-radius: 999px;
+    padding: 5px 8px;
+    white-space: nowrap;
+  }
+  .evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .evidence-item {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .evidence-item:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+  .evidence-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .evidence-id {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    border: 1px solid rgba(124, 111, 247, 0.28);
+    background: rgba(124, 111, 247, 0.08);
+    border-radius: 999px;
+    padding: 4px 8px;
+    letter-spacing: 0.4px;
+  }
+  .evidence-score {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .evidence-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .evidence-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  .evidence-excerpt {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .citation-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .citation-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 184, 166, 0.22);
+    background: rgba(20, 184, 166, 0.08);
+    color: var(--text);
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+  }
+  .citation-chip strong {
+    font-family: var(--mono);
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .citation-chip span {
+    color: var(--muted);
+  }
+  .citation-empty {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── MARKET PANEL ── */
+  .market-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .market-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+  .market-stat .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .market-stat .value {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .market-stat .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .market-stat .value.up { color: var(--green); }
+  .market-stat .value.down { color: var(--red); }
+  .market-news-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .market-news-item {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .market-news-item a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .market-news-item a:hover { color: var(--teal); }
+  .market-news-meta {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  /* ── VERDICT BANNER ── */
+  #verdict-banner {
+    display: none;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 1px solid;
+    animation: fadeSlideUp 0.4s ease;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #verdict-banner.PROCEED { background: var(--green-dim); border-color: rgba(34,197,94,0.3); }
+  #verdict-banner.CONDITIONS { background: var(--amber-dim); border-color: rgba(245,158,11,0.3); }
+  #verdict-banner.PASS { background: var(--red-dim); border-color: rgba(239,68,68,0.3); }
+  .verdict-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .verdict-text { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  #verdict-banner.PROCEED .verdict-text { color: var(--green); }
+  #verdict-banner.CONDITIONS .verdict-text { color: var(--amber); }
+  #verdict-banner.PASS .verdict-text { color: var(--red); }
+  .verdict-rationale { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+  /* ── RISK METER ── */
+  .risk-meter-wrap { margin-top: 16px; }
+  .risk-meter-track {
+    background: var(--border);
+    border-radius: 6px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .risk-meter-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+  .risk-meter-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .topline-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .topline-grid > div {
+    margin-bottom: 0;
+  }
+
+  /* ── AGENT CARDS GRID ── */
+  #agents-grid {
+    display: none;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.4s, opacity 0.4s, transform 0.4s;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .agent-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .agent-card.loading { border-color: var(--border); }
+  .agent-card.done { border-color: var(--border-bright); }
+  .agent-card.done-flash {
+    animation: cardFlash 0.6s ease;
+  }
+  @keyframes cardFlash {
+    0% { border-color: var(--green); box-shadow: 0 0 20px var(--green-dim); }
+    100% { border-color: var(--border-bright); box-shadow: none; }
+  }
+  .agent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .agent-name {
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .agent-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .agent-icon.financial { background: var(--teal-dim); }
+  .agent-icon.legal { background: var(--red-dim); }
+  .agent-icon.customer { background: var(--amber-dim); }
+  .agent-icon.captable { background: var(--accent-dim); }
+  .agent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-bright);
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .agent-dot.pulse {
+    background: var(--accent);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  .agent-dot.done-green { background: var(--green); animation: none; }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+  .agent-ttft {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+  }
+  .agent-body { padding: 14px 16px; }
+  .agent-summary {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .finding-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .sev-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .sev-critical { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .sev-high     { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+  .sev-medium   { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(124,111,247,0.2); }
+  .sev-low      { background: rgba(113,113,122,0.1); color: var(--muted); border: 1px solid rgba(113,113,122,0.2); }
+  .finding-flag { font-weight: 600; display: block; color: var(--text); }
+  .finding-detail { color: var(--muted); display: block; margin-top: 3px; line-height: 1.5; }
+  .finding-conf {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: block;
+  }
+  .agent-placeholder { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  .data-quality {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── RANKED RISKS ── */
+  #ranked-risks {
+    display: none;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.4s ease;
+  }
+  #ranked-risks h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .risk-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .risk-rank {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+    min-width: 24px;
+  }
+  .risk-content { flex: 1; }
+  .risk-flag { font-weight: 600; font-size: 13px; }
+  .risk-detail { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .risk-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── STRENGTHS + DATA GAPS ── */
+  #strengths-section, #gaps-section {
+    display: none;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.4s ease;
+  }
+  #strengths-section h3, #gaps-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .strength-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .strength-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .gaps-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  /* ── FOLLOW-UP ── */
+  #followup-section {
+    display: none;
+    margin-bottom: 32px;
+    animation: fadeSlideUp 0.4s ease;
+  }
+  #followup-section h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .followup-input-row { display: flex; gap: 10px; }
+  #followup-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #followup-input:focus { border-color: var(--accent); }
+  #followup-btn {
+    padding: 12px 24px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    font-size: 14px;
+    transition: opacity 0.2s;
+  }
+  #followup-btn:hover { opacity: 0.9; }
+  #followup-btn:disabled { opacity: 0.4; }
+  .followup-suggestions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .suggestion-chip {
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+  .suggestion-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+  #followup-history {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .qa-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    animation: fadeSlideUp 0.3s ease;
+  }
+  .qa-q { font-weight: 600; font-size: 13px; margin-bottom: 10px; }
+  .qa-a { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .qa-speed {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    margin-top: 8px;
+  }
+  .ticker-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: min(1080px, calc(100vw - 24px));
+    z-index: 40;
+    border: 1px solid rgba(51, 51, 64, 0.95);
+    border-radius: 22px;
+    background: rgba(13, 13, 16, 0.94);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(18px);
+    padding: 14px 14px 12px;
+  }
+  .ticker-dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .ticker-dock-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--muted);
+  }
+  .ticker-dock-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ticker-dock-row {
+    display: grid;
+    gap: 12px;
+  }
+  .dock-mode-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dock-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 74px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    background: rgba(9, 9, 11, 0.7);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.12s, background 0.2s;
+  }
+  .dock-trigger:hover {
+    border-color: var(--teal);
+    background: rgba(20, 184, 166, 0.08);
+    transform: translateY(-1px);
+  }
+  .dock-primary-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.15fr) auto auto auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .dock-select {
+    min-width: 0;
+  }
+  .dock-live-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  .dock-live-toggle input {
+    accent-color: var(--teal);
+  }
+  .dock-selection-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .dock-selection {
+    display: grid;
+    gap: 8px;
+    min-width: 240px;
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.74);
+  }
+  .dock-selection[hidden] {
+    display: none;
+  }
+  .dock-selection-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+  .dock-selection-value {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .dock-run-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c6ff7, #5145cd);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.12s;
+  }
+  .dock-run-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+  .dock-run-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .dock-preview-list {
+    margin-bottom: 0;
+  }
+  .dock-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dock-link {
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: none;
+  }
+  .dock-link:hover {
+    color: var(--teal);
+  }
+
+  @media (max-width: 680px) {
+    .section-intro {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .section-intro p {
+      text-align: left;
+    }
+    .topline-grid {
+      grid-template-columns: 1fr;
+    }
+    #agents-grid { grid-template-columns: 1fr; }
+    #speed-panel { grid-template-columns: 1fr 1fr; }
+    .evidence-grid { grid-template-columns: 1fr; }
+    .market-grid { grid-template-columns: 1fr; }
+    .company-form-row { grid-template-columns: 1fr; }
+    .ticker-dock {
+      width: calc(100vw - 16px);
+      bottom: 8px;
+      padding: 12px 12px 10px;
+      border-radius: 18px;
+    }
+    .ticker-dock-head {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .ticker-dock-row {
+      grid-template-columns: 1fr;
+    }
+    .dock-primary-row {
+      grid-template-columns: 1fr;
+    }
+    .dock-selection {
+      min-width: 100%;
+    }
+    .dock-live-toggle {
+      padding: 2px 0;
+    }
+    .source-headline { flex-direction: column; align-items: flex-start; }
+    header { padding: 14px 16px; }
+    main { padding: 20px 16px 204px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Deal<span>Room</span></div>
+  <div class="header-right">
+    <div class="header-framework">ADK Multi-Agent</div>
+    <div class="header-badge">Gemma 4 on Cerebras</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-intro">
+    <h1>Deal screening, fast.</h1>
+    <p>Pick one source. Run the agents. Read the call.</p>
+  </div>
+
+  <section id="analysis-root" class="results-anchor">
+    <div id="empty-state" class="empty-state">
+      <div class="empty-kicker">Analysis Thread</div>
+      <div class="empty-title">Ask for a filing or drop source material. The result stack will build here.</div>
+      <div class="empty-copy">Start with `AAPL`, `NVDA`, or `MSFT` in the bottom bar, or switch to PDF or image review from the same composer.</div>
+      <div class="empty-actions">
+        <button class="empty-action" onclick="fillTickerAndRun('AAPL')"><strong>AAPL</strong> Run latest 10-K</button>
+        <button class="empty-action" onclick="fillTickerAndRun('NVDA')"><strong>NVDA</strong> Run latest 10-K</button>
+        <button class="empty-action" onclick="document.getElementById('file-input').click()"><strong>PDF</strong> Upload a data room</button>
+        <button class="empty-action" onclick="document.getElementById('image-input').click()"><strong>IMG</strong> Review exhibits</button>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div id="status-bar">
+      <div class="spinner"></div>
+      <span id="status-text">Preparing source...</span>
+    </div>
+
+    <div class="topline-grid">
+      <div id="source-summary">
+        <div class="summary-card">
+          <div class="summary-label">Source</div>
+          <div class="summary-title" id="source-title">&mdash;</div>
+          <div class="summary-subtitle" id="source-subtitle"></div>
+          <a id="source-link" class="summary-link" href="#" target="_blank" rel="noreferrer" style="display:none">Open SEC filing</a>
+          <div class="summary-tags" id="source-tags"></div>
+        </div>
+      </div>
+
+      <!-- Verdict -->
+      <div id="verdict-banner">
+        <div class="verdict-label">Investment Verdict</div>
+        <div class="verdict-text" id="verdict-text">&mdash;</div>
+        <div class="verdict-rationale" id="verdict-rationale"></div>
+        <div class="risk-meter-wrap">
+          <div class="risk-meter-track">
+            <div class="risk-meter-fill" id="risk-fill" style="width:0%"></div>
+          </div>
+          <div class="risk-meter-label" id="risk-label">Risk score: &mdash;</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="market-panel">
+      <div class="summary-card">
+        <div class="summary-label">Market</div>
+        <div class="market-grid">
+          <div class="market-stat">
+            <div class="label">Current Price</div>
+            <div class="value" id="market-price">&mdash;</div>
+            <div class="sub" id="market-exchange"></div>
+          </div>
+          <div class="market-stat">
+            <div class="label">Daily Move</div>
+            <div class="value" id="market-change">&mdash;</div>
+            <div class="sub" id="market-industry"></div>
+          </div>
+          <div class="market-stat">
+            <div class="label">Market Cap</div>
+            <div class="value" id="market-cap">&mdash;</div>
+            <div class="sub" id="market-provider"></div>
+          </div>
+        </div>
+        <div class="market-news-list" id="market-news-list"></div>
+      </div>
+    </div>
+
+    <!-- Ranked risks -->
+    <div id="ranked-risks">
+      <h3>Top Risks</h3>
+      <div id="risks-list"></div>
+    </div>
+
+    <!-- Strengths -->
+    <div id="strengths-section">
+      <h3>Positives</h3>
+      <div id="strengths-list"></div>
+    </div>
+
+    <!-- Data gaps -->
+    <div id="gaps-section">
+      <h3>Data Gaps</h3>
+      <div class="gaps-text" id="gaps-text"></div>
+    </div>
+
+    <!-- Pipeline visualization -->
+    <div id="pipeline-viz">
+      <div class="pipeline-label">Live Run</div>
+      <div class="pipeline-row">
+        <div class="parallel-brace">
+          <div class="brace-left"></div>
+          <div class="parallel-agents">
+            <div class="pipe-agent" id="pipe-financial">
+              <div class="pipe-fill"></div>
+              <span class="pipe-agent-label">Financial Analyst</span>
+              <span class="pipe-agent-time" id="pipe-time-financial">--</span>
+            </div>
+            <div class="pipe-agent" id="pipe-legal">
+              <div class="pipe-fill"></div>
+              <span class="pipe-agent-label">Legal Risk</span>
+              <span class="pipe-agent-time" id="pipe-time-legal">--</span>
+            </div>
+            <div class="pipe-agent" id="pipe-customer">
+              <div class="pipe-fill"></div>
+              <span class="pipe-agent-label">Customer Concentration</span>
+              <span class="pipe-agent-time" id="pipe-time-customer">--</span>
+            </div>
+            <div class="pipe-agent" id="pipe-captable">
+              <div class="pipe-fill"></div>
+              <span class="pipe-agent-label">Cap Table</span>
+              <span class="pipe-agent-time" id="pipe-time-captable">--</span>
+            </div>
+          </div>
+          <div class="brace-right"></div>
+        </div>
+        <div class="pipe-connector">&rarr;</div>
+        <div class="pipe-agent" id="pipe-orchestrator" style="flex:0 0 160px">
+          <div class="pipe-fill"></div>
+          <span class="pipe-agent-label">Orchestrator</span>
+          <span class="pipe-agent-time" id="pipe-time-orchestrator">--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speed metrics -->
+    <div id="speed-panel">
+      <div class="speed-card">
+        <div class="label">Parallel</div>
+        <div class="value" id="spd-parallel">&mdash;</div>
+        <div class="sub">4 agents at once</div>
+      </div>
+      <div class="speed-card">
+        <div class="label">Synthesis</div>
+        <div class="value" id="spd-orch">&mdash;</div>
+        <div class="sub">Final decision</div>
+      </div>
+      <div class="speed-card">
+        <div class="label">Total</div>
+        <div class="value" id="spd-total">&mdash;</div>
+        <div class="sub">Full run time</div>
+      </div>
+    </div>
+
+    <!-- Agent cards -->
+    <div id="agents-grid">
+      <div class="agent-card loading" id="card-financial">
+        <div class="agent-header">
+          <div class="agent-name">
+            <div class="agent-icon financial">&#128200;</div>
+            <div class="agent-dot pulse" id="dot-financial"></div>
+            Financial Analyst
+          </div>
+          <div class="agent-ttft" id="ttft-financial">running...</div>
+        </div>
+        <div class="agent-body">
+          <div class="agent-placeholder">Analysing P&amp;L, burn rate, revenue concentration...</div>
+        </div>
+      </div>
+      <div class="agent-card loading" id="card-legal">
+        <div class="agent-header">
+          <div class="agent-name">
+            <div class="agent-icon legal">&#9878;</div>
+            <div class="agent-dot pulse" id="dot-legal"></div>
+            Legal Risk
+          </div>
+          <div class="agent-ttft" id="ttft-legal">running...</div>
+        </div>
+        <div class="agent-body">
+          <div class="agent-placeholder">Scanning IP assignments, change-of-control clauses...</div>
+        </div>
+      </div>
+      <div class="agent-card loading" id="card-customer">
+        <div class="agent-header">
+          <div class="agent-name">
+            <div class="agent-icon customer">&#128101;</div>
+            <div class="agent-dot pulse" id="dot-customer"></div>
+            Customer Concentration
+          </div>
+          <div class="agent-ttft" id="ttft-customer">running...</div>
+        </div>
+        <div class="agent-body">
+          <div class="agent-placeholder">Checking NRR, churn, revenue concentration...</div>
+        </div>
+      </div>
+      <div class="agent-card loading" id="card-captable">
+        <div class="agent-header">
+          <div class="agent-name">
+            <div class="agent-icon captable">&#128202;</div>
+            <div class="agent-dot pulse" id="dot-captable"></div>
+            Cap Table
+          </div>
+          <div class="agent-ttft" id="ttft-captable">running...</div>
+        </div>
+        <div class="agent-body">
+          <div class="agent-placeholder">Reviewing liquidation prefs, vesting, SAFEs...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="evidence-panel">
+      <div class="summary-card evidence-card">
+        <div class="summary-label">Evidence</div>
+        <div class="summary-title">What each agent used</div>
+        <div class="evidence-intro">
+          Each finding maps back to routed evidence below.
+        </div>
+        <div class="evidence-grid" id="evidence-grid"></div>
+      </div>
+    </div>
+
+    <!-- Follow-up Q&A -->
+    <div id="followup-section">
+      <h3>Ask</h3>
+      <div class="followup-suggestions" id="suggestions-container">
+        <div class="suggestion-chip" onclick="askQuestion('What are the top 3 deal-breaker risks?')">Top deal breakers</div>
+        <div class="suggestion-chip" onclick="askQuestion('Is the IP ownership clean?')">IP ownership</div>
+        <div class="suggestion-chip" onclick="askQuestion('What follow-up diligence questions should I ask management?')">Management questions</div>
+        <div class="suggestion-chip" onclick="askQuestion('What data is missing from this data room?')">Data gaps</div>
+      </div>
+      <div class="followup-input-row">
+        <input id="followup-input" type="text" placeholder="Ask about risks, runway, IP..." onkeydown="if(event.key==='Enter') askQuestion()">
+        <button id="followup-btn" onclick="askQuestion()">Ask</button>
+      </div>
+      <div id="followup-history"></div>
+    </div>
+  </section>
+</main>
+
+<div class="ticker-dock">
+  <div class="ticker-dock-head">
+    <div class="ticker-dock-title">Deal input</div>
+    <div class="ticker-dock-note">Ticker, PDF, and image review all start here. Results render above and auto-scroll into view.</div>
+  </div>
+  <div class="ticker-dock-row">
+    <div class="dock-mode-row">
+      <button class="dock-trigger" onclick="focusTickerInput()">Ticker</button>
+      <button class="dock-trigger" onclick="document.getElementById('file-input').click()">PDF</button>
+      <button class="dock-trigger" onclick="document.getElementById('image-input').click()">Images</button>
+    </div>
+    <div class="dock-primary-row">
+      <input id="ticker-input" class="source-input" type="text" placeholder="Ask for a ticker, e.g. AAPL" maxlength="10" onkeydown="if(event.key==='Enter') runCompanyAnalysis()">
+      <select id="form-select" class="source-select dock-select">
+        <option value="10-K">Latest 10-K</option>
+        <option value="10-Q">Latest 10-Q</option>
+        <option value="8-K">Latest 8-K</option>
+      </select>
+      <label class="dock-live-toggle">
+        <input id="live-context-toggle" type="checkbox" checked>
+        Add price + headlines
+      </label>
+      <button id="company-btn" class="source-action" onclick="runCompanyAnalysis()">Analyze Ticker</button>
+    </div>
+    <div class="dock-selection-row">
+      <div id="pdf-selection" class="dock-selection" hidden>
+        <div class="dock-selection-label">PDF</div>
+        <div class="dock-selection-value" id="pdf-selection-value">No PDF selected</div>
+        <button id="analyse-btn" class="dock-run-btn" onclick="runAnalysis()">Analyze PDF</button>
+      </div>
+      <div id="image-selection" class="dock-selection" hidden>
+        <div class="dock-selection-label">Images</div>
+        <div class="image-preview-list dock-preview-list" id="image-preview-list"></div>
+        <button id="analyse-images-btn" class="dock-run-btn" onclick="runImageAnalysis()">Analyze Images</button>
+      </div>
+      <input type="file" id="file-input" accept=".pdf" onchange="onFileSelected(this)">
+      <input type="file" id="image-input" accept="image/png,image/jpeg" multiple onchange="onImageFilesSelected(this)">
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFile = null;
+let selectedImageFiles = [];
+let currentMemo = null;
+let currentSource = null;
+let currentMarketContext = null;
+let currentRouting = null;
+let currentEvidenceIndex = {};
+let qaHistory = [];
+let hasAutoScrolledToResult = false;
+const DEFAULT_SUGGESTIONS_HTML = document.getElementById('suggestions-container').innerHTML;
+const analysisRoot = document.getElementById('analysis-root');
+const emptyState = document.getElementById('empty-state');
+
+function focusTickerInput() {
+  const input = document.getElementById('ticker-input');
+  if (!input) return;
+  input.focus();
+  input.select();
+}
+
+function fillTickerAndRun(ticker) {
+  const input = document.getElementById('ticker-input');
+  input.value = ticker;
+  focusTickerInput();
+  setTimeout(() => runCompanyAnalysis(), 120);
+}
+
+function scrollToResults(targetId = 'analysis-root') {
+  const target = document.getElementById(targetId) || analysisRoot;
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function hideEmptyState() {
+  emptyState.hidden = true;
+}
+
+function showEmptyState() {
+  emptyState.hidden = false;
+}
+
+// ── File selection ──
+function onFileSelected(input) {
+  if (!input.files[0]) return;
+  selectedFile = input.files[0];
+  const selection = document.getElementById('pdf-selection');
+  const value = document.getElementById('pdf-selection-value');
+  value.textContent = selectedFile.name + ' · ' + (selectedFile.size / 1024).toFixed(0) + ' KB';
+  selection.hidden = false;
+}
+
+function onImageFilesSelected(input) {
+  const files = Array.from(input.files || []).filter(file => file.type.startsWith('image/'));
+  if (files.length === 0) return;
+  selectedImageFiles = files;
+  renderImageSelection();
+}
+
+function renderImageSelection() {
+  const list = document.getElementById('image-preview-list');
+  const selection = document.getElementById('image-selection');
+  if (selectedImageFiles.length === 0) {
+    list.innerHTML = '';
+    selection.hidden = true;
+    return;
+  }
+
+  list.innerHTML = selectedImageFiles.map(file =>
+    '<div class="image-preview-chip">' +
+      escapeHtml(file.name) + ' · ' + Math.max(1, Math.round(file.size / 1024)) + 'KB' +
+    '</div>'
+  ).join('');
+  selection.hidden = false;
+}
+
+function escapeHtml(str) {
+  const el = document.createElement('div');
+  el.textContent = str || '';
+  return el.innerHTML;
+}
+
+// ── Pipeline viz helpers ──
+const AGENT_KEYS = ['financial', 'legal', 'customer', 'captable'];
+
+function setRunButtonsDisabled(disabled) {
+  document.getElementById('analyse-btn').disabled = disabled;
+  document.getElementById('company-btn').disabled = disabled;
+  document.getElementById('analyse-images-btn').disabled = disabled;
+}
+
+function resetRunState() {
+  currentMemo = null;
+  currentSource = null;
+  currentMarketContext = null;
+  currentRouting = null;
+  currentEvidenceIndex = {};
+  qaHistory = [];
+  document.getElementById('evidence-grid').innerHTML = '';
+  document.getElementById('risks-list').innerHTML = '';
+  document.getElementById('followup-history').innerHTML = '';
+  document.getElementById('suggestions-container').innerHTML = DEFAULT_SUGGESTIONS_HTML;
+}
+
+function resetPipeline() {
+  [...AGENT_KEYS, 'orchestrator'].forEach(key => {
+    const el = document.getElementById('pipe-' + key);
+    if (el) {
+      el.className = 'pipe-agent';
+      const timeEl = document.getElementById('pipe-time-' + key);
+      if (timeEl) timeEl.textContent = '--';
+    }
+  });
+}
+
+function setPipeRunning(keys) {
+  keys.forEach(key => {
+    const el = document.getElementById('pipe-' + key);
+    if (el) el.classList.add('running');
+  });
+}
+
+function setPipeDone(key, ms) {
+  const el = document.getElementById('pipe-' + key);
+  if (el) {
+    el.classList.remove('running');
+    el.classList.add('done');
+  }
+  const timeEl = document.getElementById('pipe-time-' + key);
+  if (timeEl) timeEl.textContent = formatMs(ms);
+}
+
+// ── Agent card helpers ──
+function resetAgentCards() {
+  AGENT_KEYS.forEach(name => {
+    const card = document.getElementById('card-' + name);
+    card.className = 'agent-card loading visible';
+    document.getElementById('dot-' + name).className = 'agent-dot pulse';
+    document.getElementById('ttft-' + name).textContent = 'running...';
+    card.querySelector('.agent-body').innerHTML =
+      '<div class="agent-placeholder">' + placeholderText(name) + '</div>';
+  });
+}
+
+function showAgentCards() {
+  const grid = document.getElementById('agents-grid');
+  grid.style.display = 'grid';
+  AGENT_KEYS.forEach((name, i) => {
+    const card = document.getElementById('card-' + name);
+    card.className = 'agent-card loading';
+    setTimeout(() => card.classList.add('visible'), i * 80);
+  });
+}
+
+function placeholderText(name) {
+  return {
+    financial: 'Analysing P&amp;L, burn rate, revenue concentration...',
+    legal: 'Scanning IP assignments, change-of-control clauses...',
+    customer: 'Checking NRR, churn, revenue concentration...',
+    captable: 'Reviewing liquidation prefs, vesting, SAFEs...'
+  }[name];
+}
+
+function prettifyAgentName(name) {
+  return {
+    financial: 'Financial Analyst',
+    legal: 'Legal Risk',
+    customer: 'Customer Concentration',
+    captable: 'Cap Table'
+  }[name] || name;
+}
+
+function updateRoutingState(routing) {
+  currentRouting = routing || null;
+  currentEvidenceIndex = buildEvidenceIndex(currentRouting);
+}
+
+function buildEvidenceIndex(routing) {
+  const index = {};
+  const bundles = routing && routing.bundles ? routing.bundles : {};
+  Object.values(bundles).forEach(bundle => {
+    (bundle.selected_segments || []).forEach(segment => {
+      if (segment && segment.evidence_id) {
+        index[segment.evidence_id] = segment;
+      }
+    });
+  });
+  return index;
+}
+
+function formatPages(pages) {
+  if (!pages || pages.length === 0) return '';
+  return pages.length === 1
+    ? 'page ' + pages[0]
+    : 'pages ' + pages.join(', ');
+}
+
+function formatCitationContext(segment) {
+  if (!segment || !segment.provenance) return 'source context unavailable';
+  const provenance = segment.provenance;
+  const parts = [];
+  if (provenance.label) parts.push(provenance.label);
+  const pageText = formatPages(provenance.pages);
+  if (pageText) parts.push(pageText);
+  if (provenance.section) parts.push(provenance.section);
+  return parts.join(' • ') || 'source context unavailable';
+}
+
+function formatEvidenceMeta(segment) {
+  if (!segment || !segment.provenance) return 'No provenance available';
+  const provenance = segment.provenance;
+  const parts = [];
+  if (provenance.source_type) parts.push(provenance.source_type.replace(/_/g, ' '));
+  const pageText = formatPages(provenance.pages);
+  if (pageText) parts.push(pageText);
+  if (provenance.section) parts.push('section: ' + provenance.section);
+  if (provenance.char_range) parts.push('chars: ' + provenance.char_range);
+  return parts.join(' • ');
+}
+
+function renderCitationChips(citations) {
+  if (!citations || citations.length === 0) {
+    return '<div class="citation-empty">No evidence ID returned</div>';
+  }
+
+  return '<div class="citation-list">' + citations.map(citation => {
+    const segment = currentEvidenceIndex[citation];
+    const context = formatCitationContext(segment);
+    return (
+      '<div class="citation-chip" title="' + escapeHtml(context) + '">' +
+        '<strong>' + escapeHtml(citation) + '</strong>' +
+        '<span>' + escapeHtml(context) + '</span>' +
+      '</div>'
+    );
+  }).join('') + '</div>';
+}
+
+function renderEvidenceTrace(routing) {
+  const panel = document.getElementById('evidence-panel');
+  const grid = document.getElementById('evidence-grid');
+  const bundles = routing && routing.bundles ? routing.bundles : null;
+
+  if (!bundles || Object.keys(bundles).length === 0) {
+    panel.style.display = 'none';
+    grid.innerHTML = '';
+    return;
+  }
+
+  panel.style.display = 'block';
+  grid.innerHTML = AGENT_KEYS.map(agent => {
+    const bundle = bundles[agent];
+    if (!bundle) return '';
+
+    const items = (bundle.selected_segments || []).map(segment => (
+      '<div class="evidence-item">' +
+        '<div class="evidence-item-top">' +
+          '<span class="evidence-id">' + escapeHtml(segment.evidence_id || 'EV-?') + '</span>' +
+          '<span class="evidence-score">score ' + escapeHtml(String(segment.score || 0)) + '</span>' +
+        '</div>' +
+        '<div class="evidence-title">' + escapeHtml(segment.title || 'Untitled segment') + '</div>' +
+        '<div class="evidence-meta">' + escapeHtml(formatEvidenceMeta(segment)) + '</div>' +
+        '<div class="evidence-excerpt">' + escapeHtml(segment.excerpt || '') + '</div>' +
+      '</div>'
+    )).join('');
+
+    const badge = bundle.fallback_used ? 'fallback bundle' : 'signal-routed';
+    return (
+      '<div class="evidence-agent">' +
+        '<div class="evidence-agent-header">' +
+          '<div>' +
+            '<div class="evidence-agent-name">' + escapeHtml(prettifyAgentName(agent)) + '</div>' +
+            '<div class="evidence-agent-note">' + escapeHtml(bundle.coverage_note || '') + '</div>' +
+          '</div>' +
+          '<div class="evidence-agent-badge">' + escapeHtml(badge) + '</div>' +
+        '</div>' +
+        '<div class="evidence-list">' + items + '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderAgentCard(name, report, durationMs) {
+  const card = document.getElementById('card-' + name);
+  if (!card) return;
+  card.classList.remove('loading');
+  card.classList.add('done', 'done-flash');
+  document.getElementById('dot-' + name).className = 'agent-dot done-green';
+  if (durationMs > 0) {
+    document.getElementById('ttft-' + name).textContent = formatMs(durationMs);
+  }
+
+  let html = '<div class="agent-summary">' + escapeHtml(report.summary || 'No summary.') + '</div>';
+  const findings = report.findings || [];
+  if (findings.length === 0) {
+    html += '<div class="finding-item"><span style="color:var(--muted);font-size:12px">No findings extracted.</span></div>';
+  } else {
+    findings.forEach(f => {
+      html +=
+        '<div class="finding-item">' +
+          '<span class="sev-badge sev-' + (f.severity || 'low') + '">' + escapeHtml(f.severity || 'low') + '</span>' +
+          '<span>' +
+            '<span class="finding-flag">' + escapeHtml(f.flag) + '</span>' +
+            '<span class="finding-detail">' + escapeHtml(f.detail) + '</span>' +
+            (f.confidence !== undefined ? '<span class="finding-conf">Confidence: ' + (f.confidence * 100).toFixed(0) + '%</span>' : '') +
+            renderCitationChips(f.citations) +
+          '</span>' +
+        '</div>';
+    });
+  }
+  if (report.data_quality) {
+    html += '<div class="data-quality">Data quality: ' + escapeHtml(report.data_quality) + '</div>';
+  }
+  card.querySelector('.agent-body').innerHTML = html;
+}
+
+function prepareRun(statusText, activeButtonId, activeButtonLabel) {
+  setRunButtonsDisabled(true);
+  document.getElementById(activeButtonId).textContent = activeButtonLabel;
+  hasAutoScrolledToResult = false;
+  resetRunState();
+  hideEmptyState();
+  setStatus(true, statusText);
+  document.getElementById('pipeline-viz').style.display = 'block';
+  resetPipeline();
+  document.getElementById('speed-panel').style.display = 'none';
+  document.getElementById('source-summary').style.display = 'none';
+  document.getElementById('market-panel').style.display = 'none';
+  document.getElementById('evidence-panel').style.display = 'none';
+  document.getElementById('verdict-banner').style.display = 'none';
+  document.getElementById('ranked-risks').style.display = 'none';
+  document.getElementById('strengths-section').style.display = 'none';
+  document.getElementById('gaps-section').style.display = 'none';
+  document.getElementById('followup-section').style.display = 'none';
+  showAgentCards();
+  resetAgentCards();
+  scrollToResults();
+}
+
+async function executeAnalysisRequest(url, options, activeButtonId) {
+  prepareRun(
+    url === '/analyze'
+      ? 'Converting PDF pages...'
+      : url === '/analyze/images'
+        ? 'Indexing uploaded images with Gemma vision...'
+        : 'Fetching SEC filing...',
+    activeButtonId,
+    'Analysing...'
+  );
+
+  const analyseBtn = document.getElementById('analyse-btn');
+  const companyBtn = document.getElementById('company-btn');
+  const imageBtn = document.getElementById('analyse-images-btn');
+
+  try {
+    const resp = await fetch(url, options);
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.detail || 'Analysis failed');
+    }
+
+    // Read SSE stream
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      // Parse SSE events from buffer
+      const events = buffer.split('\n\n');
+      buffer = events.pop(); // Keep incomplete event
+
+      for (const eventStr of events) {
+        if (!eventStr.trim()) continue;
+        const lines = eventStr.split('\n');
+        let eventType = '';
+        let dataStr = '';
+        for (const line of lines) {
+          if (line.startsWith('event: ')) eventType = line.slice(7);
+          if (line.startsWith('data: ')) dataStr = line.slice(6);
+        }
+        if (eventType && dataStr) {
+          try {
+            handleSSE(eventType, JSON.parse(dataStr));
+          } catch (e) {
+            console.warn('SSE parse error:', e, dataStr);
+          }
+        }
+      }
+    }
+
+    setStatus(false);
+  } catch (e) {
+    setStatus(false);
+    alert('Error: ' + e.message);
+    console.error(e);
+  }
+
+  setRunButtonsDisabled(false);
+  analyseBtn.textContent = selectedFile ? 'Analyze PDF Again' : 'Analyze PDF';
+  companyBtn.textContent = 'Analyze Ticker';
+  imageBtn.textContent = selectedImageFiles.length ? 'Analyze Images Again' : 'Analyze Images';
+}
+
+// ── Main analysis with SSE ──
+async function runAnalysis() {
+  if (!selectedFile) return;
+
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+
+  await executeAnalysisRequest(
+    '/analyze',
+    { method: 'POST', body: formData },
+    'analyse-btn'
+  );
+}
+
+async function runImageAnalysis() {
+  if (selectedImageFiles.length === 0) return;
+
+  const formData = new FormData();
+  selectedImageFiles.forEach(file => formData.append('files', file));
+
+  await executeAnalysisRequest(
+    '/analyze/images',
+    { method: 'POST', body: formData },
+    'analyse-images-btn'
+  );
+}
+
+async function runCompanyAnalysis() {
+  const ticker = document.getElementById('ticker-input').value.trim().toUpperCase();
+  const form = document.getElementById('form-select').value;
+  const includeLiveData = document.getElementById('live-context-toggle').checked;
+
+  if (!ticker) {
+    alert('Enter a ticker symbol first.');
+    return;
+  }
+
+  await executeAnalysisRequest(
+    '/analyze/company',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ticker,
+        form,
+        include_live_data: includeLiveData,
+      }),
+    },
+    'company-btn'
+  );
+}
+
+function handleSSE(event, data) {
+  switch (event) {
+    case 'status':
+      setStatus(true, data.message);
+      break;
+
+    case 'source_loaded':
+      currentSource = data.source || null;
+      currentMarketContext = data.market_context || null;
+      updateRoutingState(data.routing || null);
+      renderSourceSummary(currentSource);
+      renderMarketContext(currentMarketContext);
+      renderEvidenceTrace(currentRouting);
+      if (!hasAutoScrolledToResult) {
+        scrollToResults('source-summary');
+        hasAutoScrolledToResult = true;
+      }
+      break;
+
+    case 'agents_started':
+      setStatus(true, 'Running 4 agents in parallel on Cerebras...');
+      setPipeRunning(data.agents);
+      break;
+
+    case 'agent_complete':
+      setPipeDone(data.agent, data.duration_ms);
+      renderAgentCard(data.agent, data.report, data.duration_ms);
+      break;
+
+    case 'orchestrator_complete':
+      setPipeRunning(['orchestrator']);
+      setTimeout(() => {
+        setPipeDone('orchestrator', data.duration_ms);
+        renderVerdict(data.memo);
+      }, 200);
+      break;
+
+    case 'done':
+      currentMemo = data.memo;
+      currentSource = data.source || currentSource;
+      currentMarketContext = data.market_context || currentMarketContext;
+      updateRoutingState(data.routing || currentRouting);
+      renderSourceSummary(currentSource);
+      renderMarketContext(currentMarketContext);
+      renderEvidenceTrace(currentRouting);
+      renderSpeedPanel(data.timings);
+      syncAgentTimings(data.timings);
+      renderRankedRisks(data.memo);
+      renderStrengths(data.memo);
+      renderDataGaps(data.memo);
+      renderFollowUp(data.memo);
+      setStatus(false);
+      scrollToResults('source-summary');
+      break;
+  }
+}
+
+// ── Render sections ──
+function renderSpeedPanel(timings) {
+  const sp = document.getElementById('speed-panel');
+  sp.style.display = 'grid';
+  document.getElementById('spd-parallel').textContent = formatMs(timings.parallel_agents_ms);
+  document.getElementById('spd-orch').textContent = formatMs(timings.orchestrator_ms);
+  document.getElementById('spd-total').textContent = formatMs(timings.total_ms);
+}
+
+function syncAgentTimings(timings) {
+  if (!timings) return;
+  const perAgent = timings.per_agent_ttft_ms || {};
+  AGENT_KEYS.forEach(agent => {
+    const ms = perAgent[agent];
+    if (ms > 0) {
+      document.getElementById('ttft-' + agent).textContent = formatMs(ms);
+      setPipeDone(agent, ms);
+    }
+  });
+  if (timings.orchestrator_ms > 0) {
+    setPipeDone('orchestrator', timings.orchestrator_ms);
+  }
+}
+
+function renderSourceSummary(source) {
+  if (!source) return;
+  const panel = document.getElementById('source-summary');
+  panel.style.display = 'block';
+  document.getElementById('source-title').textContent = source.title || 'Unknown source';
+  document.getElementById('source-subtitle').textContent = source.subtitle || '';
+
+  const link = document.getElementById('source-link');
+  if (source.filing_url) {
+    link.style.display = 'inline-flex';
+    link.href = source.filing_url;
+    link.textContent = 'Open SEC filing';
+  } else {
+    link.style.display = 'none';
+    link.href = '#';
+  }
+
+  const tags = [];
+  if (source.mode) tags.push(source.mode.replace('_', ' '));
+  if (source.form) tags.push(source.form);
+  if (source.ticker) tags.push(source.ticker);
+  if (source.live_context) tags.push('live context: ' + source.live_context);
+  if (source.excerpt_labels && source.excerpt_labels.length) {
+    source.excerpt_labels.slice(0, 4).forEach(tag => tags.push(tag));
+  }
+  document.getElementById('source-tags').innerHTML = tags.map(tag =>
+    '<span class="summary-tag">' + escapeHtml(tag) + '</span>'
+  ).join('');
+}
+
+function renderMarketContext(market) {
+  const panel = document.getElementById('market-panel');
+  if (!market || !market.quote) {
+    panel.style.display = 'none';
+    return;
+  }
+
+  panel.style.display = 'block';
+  const quote = market.quote || {};
+  const profile = market.profile || {};
+  const current = quote.current;
+  const change = quote.change;
+  const percent = quote.percent_change;
+
+  document.getElementById('market-price').textContent =
+    current !== undefined && current !== null ? '$' + Number(current).toFixed(2) : '—';
+  document.getElementById('market-exchange').textContent = profile.exchange || '';
+
+  const changeEl = document.getElementById('market-change');
+  if (change !== undefined && change !== null) {
+    const sign = Number(change) > 0 ? '+' : '';
+    changeEl.textContent = sign + Number(change).toFixed(2) + ' (' + sign + Number(percent || 0).toFixed(2) + '%)';
+    changeEl.className = 'value ' + (Number(change) >= 0 ? 'up' : 'down');
+  } else {
+    changeEl.textContent = '—';
+    changeEl.className = 'value';
+  }
+
+  document.getElementById('market-industry').textContent = profile.industry || '';
+  document.getElementById('market-cap').textContent =
+    profile.market_cap_m !== undefined && profile.market_cap_m !== null
+      ? '$' + Number(profile.market_cap_m).toFixed(0) + 'M'
+      : '—';
+  document.getElementById('market-provider').textContent = market.provider || '';
+
+  const news = market.news || [];
+  document.getElementById('market-news-list').innerHTML = news.map(item =>
+    '<div class="market-news-item">' +
+      '<a href="' + escapeHtml(item.url || '#') + '" target="_blank" rel="noreferrer">' + escapeHtml(item.headline || 'Untitled headline') + '</a>' +
+      '<div class="market-news-meta">' + escapeHtml((item.source || 'Unknown source') + (item.datetime ? ' - ' + new Date(item.datetime * 1000).toLocaleDateString() : '')) + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function renderVerdict(memo) {
+  if (!memo || !memo.verdict) return;
+  const vb = document.getElementById('verdict-banner');
+  vb.style.display = 'block';
+  const cls = memo.verdict.includes('CONDITIONS') ? 'CONDITIONS' : memo.verdict;
+  vb.className = cls;
+  document.getElementById('verdict-text').textContent = memo.verdict;
+  document.getElementById('verdict-rationale').textContent = memo.verdict_rationale || '';
+  const score = memo.risk_score || 0;
+  const fill = document.getElementById('risk-fill');
+  fill.style.width = score + '%';
+  fill.style.background = score > 70 ? 'var(--red)' : score > 40 ? 'var(--amber)' : 'var(--green)';
+  document.getElementById('risk-label').textContent = 'Risk score: ' + score + '/100';
+}
+
+function renderRankedRisks(memo) {
+  if (!memo || !memo.ranked_risks || memo.ranked_risks.length === 0) return;
+  const rr = document.getElementById('ranked-risks');
+  rr.style.display = 'block';
+  document.getElementById('risks-list').innerHTML = memo.ranked_risks.map(r =>
+    '<div class="risk-row">' +
+      '<div class="risk-rank">#' + r.rank + '</div>' +
+      '<div class="risk-content">' +
+        '<div class="risk-flag">' +
+          '<span class="sev-badge sev-' + r.severity + '" style="margin-right:8px">' + escapeHtml(r.severity) + '</span>' +
+          escapeHtml(r.flag) +
+        '</div>' +
+        '<div class="risk-detail">' + escapeHtml(r.detail) + '</div>' +
+        '<div class="risk-meta">Source: ' + escapeHtml(r.agent) + ' agent</div>' +
+        renderCitationChips(r.citations) +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function renderStrengths(memo) {
+  if (!memo || !memo.strengths || memo.strengths.length === 0) return;
+  const sec = document.getElementById('strengths-section');
+  sec.style.display = 'block';
+  document.getElementById('strengths-list').innerHTML = memo.strengths.map(s =>
+    '<div class="strength-item"><div class="strength-dot"></div><span>' + escapeHtml(s) + '</span></div>'
+  ).join('');
+}
+
+function renderDataGaps(memo) {
+  if (!memo || !memo.data_gaps) return;
+  const sec = document.getElementById('gaps-section');
+  sec.style.display = 'block';
+  document.getElementById('gaps-text').textContent = memo.data_gaps;
+}
+
+function renderFollowUp(memo) {
+  document.getElementById('followup-section').style.display = 'block';
+  // Add follow-up questions from memo as chips
+  if (memo && memo.follow_up_questions) {
+    const container = document.getElementById('suggestions-container');
+    const existing = container.innerHTML;
+    const newChips = memo.follow_up_questions.map(q =>
+      '<div class="suggestion-chip" onclick="askQuestion(\'' + q.replace(/'/g, "\\'") + '\')">' +
+        (q.length > 55 ? q.slice(0, 52) + '...' : q) +
+      '</div>'
+    ).join('');
+    container.innerHTML = newChips + existing;
+  }
+}
+
+// ── Follow-up Q&A ──
+async function askQuestion(q) {
+  const input = document.getElementById('followup-input');
+  const question = q || input.value.trim();
+  if (!question || !currentMemo) return;
+  input.value = '';
+
+  const btn = document.getElementById('followup-btn');
+  btn.disabled = true;
+
+  const history = document.getElementById('followup-history');
+  const item = document.createElement('div');
+  item.className = 'qa-item';
+  item.innerHTML =
+    '<div class="qa-q">Q: ' + escapeHtml(question) + '</div>' +
+    '<div class="qa-a"><span style="color:var(--muted)">Thinking...</span></div>';
+  history.prepend(item);
+
+  try {
+    const resp = await fetch('/followup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question,
+        memo: currentMemo,
+        history: qaHistory.slice(-6),
+      }),
+    });
+    const data = await resp.json();
+    item.querySelector('.qa-a').innerHTML =
+      '<div>' + escapeHtml(data.answer) + '</div>' +
+      '<div class="qa-speed">' + formatMs(data.total_ms) + ' total</div>';
+    qaHistory.push({ role: 'user', content: question });
+    qaHistory.push({ role: 'assistant', content: data.answer });
+  } catch (e) {
+    item.querySelector('.qa-a').textContent = 'Error: ' + e.message;
+  }
+
+  btn.disabled = false;
+}
+
+// ── Helpers ──
+function setStatus(visible, text) {
+  const bar = document.getElementById('status-bar');
+  bar.style.display = visible ? 'flex' : 'none';
+  bar.classList.toggle('pinned', visible);
+  if (text) document.getElementById('status-text').textContent = text;
+}
+
+function formatMs(ms) {
+  if (ms === undefined || ms === null) return '--';
+  if (ms < 1000) return Math.round(ms) + 'ms';
+  return (ms / 1000).toFixed(1) + 's';
+}
+</script>
+</body>
+</html>
